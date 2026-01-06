@@ -1114,3 +1114,65 @@
         padding: 5px 8px;
     }
 }
+
+// ==========================================================================
+// SIMILAR THREADS
+// ==========================================================================
+
+.similar-threads {
+    margin-top: 24px;
+    padding: 16px;
+    background: var(--bg-secondary, #f8f9fa);
+    border: 1px solid var(--border-light, #e9ecef);
+    border-radius: 8px;
+
+    h3 {
+        margin: 0 0 12px 0;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-primary, #212529);
+    }
+}
+
+.similar-threads-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.similar-thread-item {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-light, #e9ecef);
+
+    &:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    &:first-child {
+        padding-top: 0;
+    }
+}
+
+.similar-thread-link {
+    color: var(--link-color, #0d6efd);
+    text-decoration: none;
+    font-weight: 500;
+
+    &:hover {
+        text-decoration: underline;
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px var(--shadow-focus, rgba(13, 110, 253, 0.25));
+        border-radius: 2px;
+    }
+}
+
+.similar-thread-meta {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.85rem;
+    color: var(--text-muted, #6c757d);
+}
