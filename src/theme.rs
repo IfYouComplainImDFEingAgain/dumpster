@@ -203,3 +203,73 @@ fn is_descendant_of(
 
     false
 }
+
+/// Find the dark variant for a theme (for auto mode)
+/// Returns a dark theme that is:
+/// 1. A child of this theme with is_dark=true, OR
+/// 2. A sibling (same parent) with is_dark=true, OR
+/// 3. The default dark theme as fallback
+pub fn find_dark_variant(theme: &themes::Model) -> Option<themes::Model> {
+    let cache = get_theme_cache_by_id();
+
+    // If the theme is already dark, return None (no variant needed)
+    if theme.is_dark {
+        return None;
+    }
+
+    // 1. Look for a dark child of this theme
+    if let Some(dark_child) = cache.values()
+        .filter(|t| t.parent_id == Some(theme.id) && t.is_dark)
+        .min_by_key(|t| t.display_order)
+    {
+        return Some(dark_child.clone());
+    }
+
+    // 2. Look for a dark sibling (same parent)
+    if let Some(parent_id) = theme.parent_id {
+        if let Some(dark_sibling) = cache.values()
+            .filter(|t| t.parent_id == Some(parent_id) && t.is_dark && t.id != theme.id)
+            .min_by_key(|t| t.display_order)
+        {
+            return Some(dark_sibling.clone());
+        }
+    }
+
+    // 3. Fallback to default dark theme
+    get_default_dark_theme()
+}
+
+/// Find the light variant for a theme (for auto mode)
+/// Returns a light theme that is:
+/// 1. A child of this theme with is_dark=false, OR
+/// 2. A sibling (same parent) with is_dark=false, OR
+/// 3. The default light theme as fallback
+pub fn find_light_variant(theme: &themes::Model) -> Option<themes::Model> {
+    let cache = get_theme_cache_by_id();
+
+    // If the theme is already light, return None (no variant needed)
+    if !theme.is_dark {
+        return None;
+    }
+
+    // 1. Look for a light child of this theme
+    if let Some(light_child) = cache.values()
+        .filter(|t| t.parent_id == Some(theme.id) && !t.is_dark)
+        .min_by_key(|t| t.display_order)
+    {
+        return Some(light_child.clone());
+    }
+
+    // 2. Look for a light sibling (same parent)
+    if let Some(parent_id) = theme.parent_id {
+        if let Some(light_sibling) = cache.values()
+            .filter(|t| t.parent_id == Some(parent_id) && !t.is_dark && t.id != theme.id)
+            .min_by_key(|t| t.display_order)
+        {
+            return Some(light_sibling.clone());
+        }
+    }
+
+    // 3. Fallback to default light theme
+    get_default_light_theme()
+}

@@ -35,13 +35,17 @@
 
     {% block stylesheets %}
     <link rel="stylesheet" type="text/css" href="/public/assets/style.css" nonce="{{ client.get_nonce() }}" />
-    {# Inject theme-specific CSS #}
-    {% if let Some(theme) = client.get_theme() %}
-    {% if theme.has_custom_css() %}
+    {# Inject theme-specific CSS (uses cache for parent inheritance) #}
+    {% if client.theme_has_css() %}
     <style nonce="{{ client.get_nonce() }}">
-{{ theme.get_full_css()|safe }}
+{{ client.get_theme_css()|safe }}
     </style>
     {% endif %}
+    {# In auto mode, also inject dark variant CSS (scoped to html.dark via theme's css_variables) #}
+    {% if client.is_theme_auto() && client.theme_dark_variant_has_css() %}
+    <style nonce="{{ client.get_nonce() }}">
+{{ client.get_theme_dark_variant_css()|safe }}
+    </style>
     {% endif %}
     {#
     <link rel="stylesheet" type="text/css" href="/public/assets/print.css" media="print"
