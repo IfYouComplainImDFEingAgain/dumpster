@@ -256,3 +256,93 @@
         display: none;
     }
 }
+
+// ==========================================================================
+// PAGINATION
+// ==========================================================================
+
+.paginated-nav {
+    margin: 16px 0;
+}
+
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-primary, #212529);
+    background: var(--bg-primary, #fff);
+    border: 1px solid var(--border-primary, #dee2e6);
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+
+    &:hover:not(.page-link--disabled):not(.page-link--current) {
+        background: var(--bg-hover, #e9ecef);
+        border-color: var(--border-hover, #adb5bd);
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px var(--shadow-focus, rgba(13, 110, 253, 0.25));
+    }
+}
+
+.page-link--current {
+    background: var(--link-color, #0d6efd);
+    border-color: var(--link-color, #0d6efd);
+    color: #fff;
+    cursor: default;
+}
+
+.page-link--disabled {
+    color: var(--text-muted, #6c757d);
+    background: var(--bg-tertiary, #f8f9fa);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.page-link--ellipsis {
+    background: transparent;
+    border-color: transparent;
+    cursor: default;
+    min-width: 24px;
+    padding: 0 4px;
+}
+
+.page-link--prev,
+.page-link--next {
+    padding: 0 14px;
+}
+
+// Mobile: Larger touch targets
+@media (max-width: 480px) {
+    .pagination {
+        justify-content: center;
+    }
+
+    .page-link {
+        min-width: 40px;
+        height: 40px;
+    }
+
+    .page-link--prev,
+    .page-link--next {
+        flex: 0 0 auto;
+    }
+}
