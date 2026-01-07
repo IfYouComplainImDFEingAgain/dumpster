@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="no-js" data-theme="{% if let Some(theme) = client.get_theme() %}{{ theme.slug }}{% else %}light{% endif %}" data-theme-auto="{{ client.is_theme_auto() }}" data-theme-dark="{% if let Some(theme) = client.get_theme() %}{{ theme.is_dark }}{% else %}false{% endif %}">
+<html lang="en" class="no-js{% if let Some(theme) = client.get_theme() %}{% if theme.is_dark %} dark{% endif %}{% endif %}" data-theme="{% if let Some(theme) = client.get_theme() %}{{ theme.slug }}{% else %}light{% endif %}" data-theme-auto="{{ client.is_theme_auto() }}" data-theme-dark="{% if let Some(theme) = client.get_theme() %}{{ theme.is_dark }}{% else %}false{% endif %}">
 
 <head>
     {% block head %}
@@ -9,44 +9,43 @@
 
     <title>{% block title %}るふろ{% endblock %}</title>
 
-    <script type="module" nonce="{{ client.get_nonce() }}">
-        document.documentElement.classList.remove('no-js');
-        document.documentElement.classList.add('js');
+    <script nonce="{{ client.get_nonce() }}">
+        // This script runs synchronously to prevent FOUC
+        (function() {
+            var html = document.documentElement;
+            html.classList.remove('no-js');
+            html.classList.add('js');
 
-        // Apply theme based on user preference
-        function applyTheme() {
-            const isAuto = document.documentElement.dataset.themeAuto === 'true';
-            const isDark = document.documentElement.dataset.themeDark === 'true';
-
+            // Handle auto theme mode (system preference detection)
+            var isAuto = html.dataset.themeAuto === 'true';
             if (isAuto) {
-                // Use system preference
-                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                document.documentElement.classList.toggle('dark', prefersDark);
-            } else {
-                // Use theme's is_dark flag
-                document.documentElement.classList.toggle('dark', isDark);
+                var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                html.classList.toggle('dark', prefersDark);
             }
-        }
+            // For non-auto themes, the dark class is already set server-side
 
-        applyTheme();
-
-        // Listen for system theme changes when in auto mode
-        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-            if (document.documentElement.dataset.themeAuto === 'true') {
-                applyTheme();
-            }
-        });
+            // Listen for system theme changes when in auto mode
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
+                if (html.dataset.themeAuto === 'true') {
+                    html.classList.toggle('dark', e.matches);
+                }
+            });
+        })();
     </script>
 
     {% block stylesheets %}
     <link rel="stylesheet" type="text/css" href="/public/assets/style.css" nonce="{{ client.get_nonce() }}" />
-    {# Inject theme-specific CSS #}
-    {% if let Some(theme) = client.get_theme() %}
-    {% if theme.has_custom_css() %}
+    {# Inject theme-specific CSS (uses cache for parent inheritance) #}
+    {% if client.theme_has_css() %}
     <style nonce="{{ client.get_nonce() }}">
-{{ theme.get_full_css()|safe }}
+{{ client.get_theme_css()|safe }}
     </style>
     {% endif %}
+    {# In auto mode, also inject dark variant CSS (scoped to html.dark via theme's css_variables) #}
+    {% if client.is_theme_auto() && client.theme_dark_variant_has_css() %}
+    <style nonce="{{ client.get_nonce() }}">
+{{ client.get_theme_dark_variant_css()|safe }}
+    </style>
     {% endif %}
     {#
     <link rel="stylesheet" type="text/css" href="/public/assets/print.css" media="print"

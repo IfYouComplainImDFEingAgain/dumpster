@@ -40,6 +40,8 @@ pub struct ClientCtxInner {
     pub theme: Option<themes::Model>,
     /// Whether user is in auto theme mode
     pub theme_auto: bool,
+    /// Dark variant theme for auto mode (only set when theme_auto=true)
+    pub theme_dark_variant: Option<themes::Model>,
     /// Performance tracking: cache hits for unread counts
     pub unread_cache_hit: bool,
     /// Performance tracking: cache hit for group_ids
@@ -73,6 +75,7 @@ impl Default for ClientCtxInner {
             request_start: Instant::now(),
             theme: crate::theme::get_theme("light"),
             theme_auto: false,
+            theme_dark_variant: None,
             unread_cache_hit: false,
             groups_cache_hit: false,
             auth_cache_hit: false,
@@ -143,14 +146,22 @@ impl ClientCtxInner {
         }
 
         // Load theme for user
-        let (theme, theme_auto) = if let Some(ref user) = client {
+        let (theme, theme_auto, theme_dark_variant) = if let Some(ref user) = client {
             let theme_auto = user.theme_auto;
             let theme_slug = user.theme.as_deref().unwrap_or("light");
             let theme = crate::theme::get_theme(theme_slug);
-            (theme, theme_auto)
+
+            // If in auto mode, find the dark variant for this theme
+            let dark_variant = if theme_auto {
+                theme.as_ref().and_then(|t| crate::theme::find_dark_variant(t))
+            } else {
+                None
+            };
+
+            (theme, theme_auto, dark_variant)
         } else {
             // Guest gets light theme
-            (crate::theme::get_theme("light"), false)
+            (crate::theme::get_theme("light"), false, None)
         };
 
         let timing_middleware_us = middleware_start.elapsed().as_micros() as u64;
@@ -165,6 +176,7 @@ impl ClientCtxInner {
             unread_messages,
             theme,
             theme_auto,
+            theme_dark_variant,
             unread_cache_hit,
             groups_cache_hit,
             auth_cache_hit,
@@ -314,6 +326,29 @@ impl ClientCtx {
     pub fn theme_has_css(&self) -> bool {
         self.0
             .theme
+            .as_ref()
+            .map(crate::theme::theme_has_css)
+            .unwrap_or(false)
+    }
+
+    /// Get the dark variant theme for auto mode
+    pub fn get_theme_dark_variant(&self) -> Option<&themes::Model> {
+        self.0.theme_dark_variant.as_ref()
+    }
+
+    /// Get dark variant CSS for auto mode (includes inherited parent CSS)
+    pub fn get_theme_dark_variant_css(&self) -> String {
+        self.0
+            .theme_dark_variant
+            .as_ref()
+            .map(crate::theme::get_theme_full_css)
+            .unwrap_or_default()
+    }
+
+    /// Check if dark variant has any CSS to inject
+    pub fn theme_dark_variant_has_css(&self) -> bool {
+        self.0
+            .theme_dark_variant
             .as_ref()
             .map(crate::theme::theme_has_css)
             .unwrap_or(false)
