@@ -251,6 +251,8 @@ pub async fn view_member_by_name(path: web::Path<String>) -> Result<impl Respond
 
 #[get("/members")]
 pub async fn view_members(client: ClientCtx) -> impl Responder {
+    use crate::orm::user_avatars;
+
     #[derive(Template)]
     #[template(path = "members.html")]
     pub struct MembersTemplate {
@@ -258,31 +260,22 @@ pub async fn view_members(client: ClientCtx) -> impl Responder {
         pub users: Vec<UserProfile>,
     }
 
+    // Use the same query pattern as Profile::get_by_id for consistency
     match users::Entity::find()
-        .left_join(user_names::Entity)
+        .join(sea_orm::JoinType::LeftJoin, users::Relation::UserName.def())
         .column_as(user_names::Column::Name, "name")
-        .left_join(attachments::Entity)
+        .join(sea_orm::JoinType::LeftJoin, users::Relation::UserAvatar.def())
+        .join(sea_orm::JoinType::LeftJoin, user_avatars::Relation::Attachments.def())
         .column_as(attachments::Column::Filename, "avatar_filename")
         .column_as(attachments::Column::FileHeight, "avatar_height")
         .column_as(attachments::Column::FileWidth, "avatar_width")
-        .column(users::Column::Bio)
-        .column(users::Column::Location)
-        .column(users::Column::WebsiteUrl)
-        .column(users::Column::Signature)
-        .column_as(
-            Expr::cust_with_values(
-                "(SELECT COUNT(*) FROM posts WHERE posts.user_id = users.id)",
-                std::iter::empty::<sea_orm::Value>(),
-            ),
-            "post_count",
-        )
         .into_model::<UserProfile>()
         .all(get_db_pool())
         .await
     {
         Ok(users) => Ok(MembersTemplate { client, users }.to_response()),
         Err(e) => {
-            log::error!("error {:?}", e);
+            log::error!("Failed to load members list: {:?}", e);
             Err(error::ErrorInternalServerError("Couldn't load users"))
         }
     }
