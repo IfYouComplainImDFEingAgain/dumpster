@@ -2,23 +2,26 @@
 
 {% block content %}
 <h2>Members</h2>
-<div>
-    <table class="users-table">
-        <tr>
-            <th></th>
-            <th>Username</th>
-            <th>Joined</th>
-            <th>Posts</th>
-        </tr>
 
-        {% for user in users %}
-        <tr>
-            <td>{{ user.get_avatar_html(crate::attachment::AttachmentSize::S)|safe }}</td>
-            <td>{{ user.get_url_token()|safe }}</td>
-            <td>{{ user.created_at.format("%b %d, %Y") }}</td>
-            <td>{{ user.post_count }}</td>
-        </tr>
-        {% endfor %}
-    </table>
-</div>
+{{ paginator.as_html()|safe }}
+
+<table class="users-table">
+    <tr>
+        <th></th>
+        <th>Username</th>
+        <th>Joined</th>
+        <th>Posts</th>
+    </tr>
+
+    {% for user in users %}
+    <tr>
+        <td>{{ user.get_avatar_html(crate::attachment::AttachmentSize::S)|safe }}</td>
+        <td>{{ user.get_url_token()|safe }}</td>
+        <td>{{ user.created_at.format("%b %d, %Y") }}</td>
+        <td>{{ user.post_count }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{{ paginator.as_html()|safe }}
 {% endblock %}

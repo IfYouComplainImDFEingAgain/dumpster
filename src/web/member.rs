@@ -17,6 +17,7 @@ pub(super) fn configure(conf: &mut actix_web::web::ServiceConfig) {
     conf.service(view_member)
         .service(view_member_by_name)
         .service(view_members)
+        .service(view_members_page)
         .service(search_usernames)
         .service(create_profile_post)
         .service(delete_profile_post)
@@ -249,16 +250,36 @@ pub async fn view_member_by_name(path: web::Path<String>) -> Result<impl Respond
         .finish())
 }
 
-#[get("/members")]
-pub async fn view_members(client: ClientCtx) -> impl Responder {
+use crate::template::{Paginator, PaginatorToHtml};
+
+const MEMBERS_PER_PAGE: u64 = 30;
+
+#[derive(Template)]
+#[template(path = "members.html")]
+pub struct MembersTemplate {
+    pub client: ClientCtx,
+    pub users: Vec<UserProfile>,
+    pub paginator: Paginator,
+}
+
+async fn view_members_inner(client: ClientCtx, page: i32) -> Result<HttpResponse, Error> {
     use crate::orm::user_avatars;
 
-    #[derive(Template)]
-    #[template(path = "members.html")]
-    pub struct MembersTemplate {
-        pub client: ClientCtx,
-        pub users: Vec<UserProfile>,
-    }
+    let page = page.max(1);
+    let db = get_db_pool();
+
+    // Count total users
+    let total_users = match users::Entity::find().count(db).await {
+        Ok(count) => count as i32,
+        Err(e) => {
+            log::error!("Failed to count users: {:?}", e);
+            return Err(error::ErrorInternalServerError("Couldn't load users"));
+        }
+    };
+
+    let page_count = (total_users as f64 / MEMBERS_PER_PAGE as f64).ceil() as i32;
+    let page = page.min(page_count.max(1));
+    let offset = ((page - 1) as u64) * MEMBERS_PER_PAGE;
 
     // Use the same query pattern as Profile::get_by_id for consistency
     match users::Entity::find()
@@ -269,16 +290,39 @@ pub async fn view_members(client: ClientCtx) -> impl Responder {
         .column_as(attachments::Column::Filename, "avatar_filename")
         .column_as(attachments::Column::FileHeight, "avatar_height")
         .column_as(attachments::Column::FileWidth, "avatar_width")
+        .order_by_asc(users::Column::Id)
+        .offset(offset)
+        .limit(MEMBERS_PER_PAGE)
         .into_model::<UserProfile>()
-        .all(get_db_pool())
+        .all(db)
         .await
     {
-        Ok(users) => Ok(MembersTemplate { client, users }.to_response()),
+        Ok(users) => {
+            let paginator = Paginator {
+                base_url: "/members/".to_string(),
+                this_page: page,
+                page_count,
+            };
+            Ok(MembersTemplate { client, users, paginator }.to_response())
+        }
         Err(e) => {
             log::error!("Failed to load members list: {:?}", e);
             Err(error::ErrorInternalServerError("Couldn't load users"))
         }
     }
+}
+
+#[get("/members")]
+pub async fn view_members(client: ClientCtx) -> Result<HttpResponse, Error> {
+    view_members_inner(client, 1).await
+}
+
+#[get("/members/page-{page}")]
+pub async fn view_members_page(
+    client: ClientCtx,
+    path: web::Path<(i32,)>,
+) -> Result<HttpResponse, Error> {
+    view_members_inner(client, path.into_inner().0).await
 }
 
 /// Query parameters for username search
