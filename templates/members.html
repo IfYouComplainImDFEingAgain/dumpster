@@ -1,24 +1,22 @@
 {% extends "container/public.html" %}
 
 {% block content %}
-<h2>Users</h2>
+<h2>Members</h2>
 <div>
     <table class="users-table">
         <tr>
             <th></th>
-            <th>ID</th>
             <th>Username</th>
-            <th>Account Created</th>
-            <th>Password Cipher</th>
+            <th>Joined</th>
+            <th>Posts</th>
         </tr>
 
         {% for user in users %}
         <tr>
             <td>{{ user.get_avatar_html(crate::attachment::AttachmentSize::S)|safe }}</td>
-            <td>{{ user.id }}</td>
             <td>{{ user.get_url_token()|safe }}</td>
-            <td>{{ user.created_at.format("%v %r") }}</td>
-            <td>{{ "{:?}"|format(user.password_cipher) }}</td>
+            <td>{{ user.created_at.format("%b %d, %Y") }}</td>
+            <td>{{ user.post_count }}</td>
         </tr>
         {% endfor %}
     </table>
