@@ -265,6 +265,11 @@ pub struct MembersTemplate {
 async fn view_members_inner(client: ClientCtx, page: i32) -> Result<HttpResponse, Error> {
     use crate::orm::user_avatars;
 
+    // Check if members list is enabled
+    if !client.members_list_enabled() {
+        return Err(error::ErrorNotFound("Members list is disabled"));
+    }
+
     let page = page.max(1);
     let db = get_db_pool();
 

@@ -511,6 +511,15 @@ impl ClientCtx {
             .unwrap_or(150)
     }
 
+    /// Check if the members list is enabled
+    pub fn members_list_enabled(&self) -> bool {
+        self.0
+            .config
+            .as_ref()
+            .map(|c| c.members_list_enabled())
+            .unwrap_or(true)
+    }
+
     /// Require user to be logged in. Returns user_id or ErrorUnauthorized.
     pub fn require_login(&self) -> Result<i32, actix_web::Error> {
         self.get_id()

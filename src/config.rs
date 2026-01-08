@@ -431,6 +431,13 @@ impl Config {
             )
         }
     }
+
+    // Members settings
+
+    /// Check if the members list is enabled
+    pub fn members_list_enabled(&self) -> bool {
+        self.get_bool_or("members_list_enabled", true)
+    }
 }
 
 /// Create a new Arc-wrapped Config
