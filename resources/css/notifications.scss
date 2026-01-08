@@ -105,3 +105,115 @@
         border-left-width: 3px;
     }
 }
+
+// ==========================================================================
+// NOTIFICATIONS PAGE
+// ==========================================================================
+
+.notification-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    background: var(--bg-secondary, #f5f5f5);
+    border-radius: 6px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.notification-count p {
+    margin: 0;
+    color: var(--text-primary, #212529);
+}
+
+.notification-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+
+    a {
+        color: var(--link-color, #0d6efd);
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+.settings-link {
+    text-decoration: none;
+}
+
+.notification-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.notification-item {
+    padding: 16px;
+    border: 1px solid var(--border-primary, #dee2e6);
+    border-radius: 6px;
+    background: var(--bg-primary, #fff);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+        background: var(--bg-hover, #f8f9fa);
+    }
+
+    &.unread {
+        background: var(--accent-selected-bg, #e7f1ff);
+        border-color: var(--link-color, #0d6efd);
+    }
+}
+
+.notification-content {
+    flex: 1;
+    min-width: 0;
+
+    h4 {
+        margin: 0 0 6px 0;
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--text-primary, #212529);
+    }
+
+    p {
+        margin: 6px 0;
+        color: var(--text-secondary, #495057);
+    }
+
+    a {
+        color: var(--link-color, #0d6efd);
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+.notification-time {
+    color: var(--text-muted, #6c757d);
+    font-size: 0.85em;
+}
+
+// Mobile responsive
+@media (max-width: 600px) {
+    .notification-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .notification-item {
+        flex-direction: column;
+        gap: 12px;
+    }
+}
