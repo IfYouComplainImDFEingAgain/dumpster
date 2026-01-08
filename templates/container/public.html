@@ -98,7 +98,9 @@
                             <li role="none"><a href="/recent/posts" class="p-nav-link" role="menuitem">New Posts</a></li>
                             <li role="none"><a href="/activity/global" class="p-nav-link" role="menuitem">Activity</a></li>
                             <li role="none"><a href="/chat" class="p-nav-link" role="menuitem">Chat</a></li>
+                            {% if client.members_list_enabled() %}
                             <li role="none"><a href="/members" class="p-nav-link" role="menuitem">Members</a></li>
+                            {% endif %}
                         </ul>
                         <ul class="p-nav-list p-nav-list--right" role="menubar" aria-label="User menu">
                             {% if let Some(user) = client.get_user() %}
