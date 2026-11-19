@@ -1,6 +1,9 @@
 # Dumpster
 
-A traditional web forum built in Rust.
+A traditional web forum built in Rust. This was forked from Ruforo and initially developed as a joke to troll creator but evolved into
+its own project and the bulk of the work is done. The work on this project has ceased but this can be picked up by anyone else fairly easily. 
+The polish needed to make it nicer to use isn't worth the effort with my current workload since Dumpster is designed for thousands of users
+when I have no use case. I have a golang-based forum alternative not published that satisfies most people's use cases I will work on instead.
 
 ## Stack
 
